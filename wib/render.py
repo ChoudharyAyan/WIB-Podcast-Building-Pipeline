@@ -91,6 +91,19 @@ def wordmark_overlay(g: Graph, ep: Episode, inp: str, x_right: int, y_center: in
     return out
 
 
+def page_crop(ep: Episode, lay: str):
+    """The crop box for a page layout: screen_crop is one [x, y, w, h] or a dict of named boxes ("default" for plain "page")."""
+    if not lay.startswith("page"):
+        return None
+    sc = ep.get("screen_crop")
+    if isinstance(sc, dict):
+        name = lay.split(":", 1)[1] if ":" in lay else "default"
+        if name not in sc:
+            raise SystemExit(f"No screen_crop[{name!r}] in episode.json for layout {lay!r}.")
+        return sc[name]
+    return sc
+
+
 # ---------- one shot (or part of one) to a canvas-sized stream ----------
 def shot_stream(g: Graph, ep: Episode, sh: Shot, a: int, n: int) -> str:
     """Frames a..a+n of a shot, as a labelled stream of exactly n frames at canvas size."""
@@ -123,6 +136,29 @@ def shot_stream(g: Graph, ep: Episode, sh: Shot, a: int, n: int) -> str:
         foot_y = Y + ch + (H - (Y + ch)) // 2
         cur = wordmark_overlay(g, ep, cur, X + cw, foot_y)
         g.add(f"[{cur}]fps={fps},format=yuv420p,tpad=stop_mode=clone:stop=3,trim=end_frame={n},setpts=PTS-STARTPTS[{out}]")
+        return out
+
+    if lay == "full" or lay.split(":")[0] == "page":
+        # Solo with OBS scene switching (Ep03 onward): the recording itself cuts between the camera
+        # full frame and the browser. "full" fills the canvas with the frame (camera grade on);
+        # "page" first crops to episode.json "screen_crop" [x, y, w, h] to drop the browser chrome;
+        # "page:<name>" uses screen_crop[<name>] when the chrome differs (full-screen browser vs. windowed).
+        path = ep.reference_file(sh.take)
+        i = g.input(path, ("-ss", f"{t:.4f}", "-t", f"{dur:.3f}", "-an"))
+        sw, shh = ff.video_size(path)
+        x0, y0, cw0, ch0 = page_crop(ep, lay) or (0, 0, sw, shh)
+        src = g.label()
+        g.add(f"[{i}:v]setpts=PTS-STARTPTS,fps={fps},trim=end_frame={n},crop={cw0}:{ch0}:{x0}:{y0},format=yuv420p[{src}]")
+        if sh.zoom:
+            src = zoom_stream(g, ep, src, {**sh.zoom, "cx": sh.zoom["cx"] - x0, "cy": sh.zoom["cy"] - y0}, a / fps, cw0, ch0, False)
+        base = g.label()
+        grade = f",{ep['camera_grade']}" if lay == "full" else ""
+        g.add(f"[{src}]scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}{grade},setsar=1,format=yuv420p[{base}]")
+        cur = base
+        if lay == "full" or ep.get("page_wordmark", True):  # a page that carries its own WIB footer can skip it
+            m = int(round(60 * ep.scale))
+            cur = wordmark_overlay(g, ep, base, W - m, H - m - int(round(30 * ep.scale)), WATERMARK_ALPHA)
+        g.add(f"[{cur}]format=yuv420p,tpad=stop_mode=clone:stop=3,trim=end_frame={n},setpts=PTS-STARTPTS[{out}]")
         return out
 
     if lay == "wide" or lay.startswith("close:"):
@@ -253,7 +289,7 @@ def _key(ep: Episode, spec: dict, bitrate: str) -> str:
             f = ep.file(s.take, "screen") or ep.file(s.take, "camera")
             return [s.take, round(s.src, 4), s.frames, s.layout, s.person, s.zoom, a, n, str(f), f.stat().st_mtime if f else 0]
         return [str(s), s.stat().st_mtime if s.exists() else 0, a, n]
-    blob = {"canvas": ep["canvas"], "fps": ep.fps, "grade": ep["camera_grade"], "framing": ep.get("framing"), "bubble": ep["bubble"],
+    blob = {"canvas": ep["canvas"], "fps": ep.fps, "grade": ep["camera_grade"], "framing": ep.get("framing"), "bubble": ep["bubble"], "crop": ep.get("screen_crop"), "pagewm": ep.get("page_wordmark", True),
             "codec": ff.video_codec(bitrate), "spec": {k: ([enc(x) for x in v] if isinstance(v, list) else v)
                                                                              for k, v in spec.items()}}
     return hashlib.sha1(json.dumps(blob, sort_keys=True, default=str).encode()).hexdigest()[:16]

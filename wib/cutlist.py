@@ -25,7 +25,7 @@ MIN_SEG = 0.25
 
 
 def _layout_default(ep: Episode) -> str:
-    return "auto" if ep.conversation else "screen"
+    return ep.get("default_layout") or ("auto" if ep.conversation else "screen")
 
 
 def silent_gaps(ep: Episode, take: str, a: float, b: float, max_pause: float, keep: float) -> list[tuple[float, float, str]]:

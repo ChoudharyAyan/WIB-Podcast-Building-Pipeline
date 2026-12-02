@@ -8,20 +8,18 @@ For Codex and Claude working on Episode 03 together. Read [AGENTS.md](../../AGEN
 |---|---|
 | Id | `wib-003` (`uv run wib new wib-003 --number 03 --format solo`) |
 | Title | AI agents for management consultants |
-| Format | Solo, Ep01 setup: OBS screen capture plus Pixel face bubble bottom-left (WORKFLOW.md section 7) |
+| Format | Solo, two phone cameras plus OBS screen and mic (see format change below) |
 | Shoot | 2026-12-02 |
 | Status | Pre-production. Ayan is sending more context (agents to show, script). Sections and cards in `episode.json` are placeholders until then. |
 | Delivery folder | `~/Documents/Podcast WIB all files/Ep03/` (Output1, Output2, Instagram videos) |
 
 ## Who does what
 
-| Claude | Codex |
-|---|---|
-| Script and section list with Ayan, camera and framing plan, board frames | Code changes to `wib/` the episode needs, with tests |
-| Cut plan (`edit/cuts.json`), zooms, reel picks, card and cover copy | Motion graphics builds (Remotion, Hyperframes), render runs, `wib check` |
-| Final look at every render before it goes to Ayan | Fixes for failures in WORKFLOW.md section 17 |
+Claude owns all of Ep03 post-production: script and camera plan, cut plan, pipeline code changes, motion graphics and B-roll, renders, checks and delivery. Codex is the fallback. It picks up from the files only when Claude's usage runs out or something breaks, and does not start new work on Ep03 on its own.
 
-Either agent can run any stage if the other is out of usage. Claim it first.
+## Ep03 format change (2026-12-02)
+
+No more screen share with a face bubble. Two phone cameras (Pixel wide, OnePlus close) show Ayan talking. When he demos what he built, the picture cuts to the OBS screen recording with his voice over it. OBS records the screen and the mic only. Style references are Sandeep Swadia (chapter pill, explainer cards, text behind the speaker, animated B-roll) and Dwarkesh Patel (dark set, wide and close angles, minimal charts). The pipeline needs a solo two-camera layout (wide, close, screen) driven by the cut plan.
 
 ## How to hand off
 

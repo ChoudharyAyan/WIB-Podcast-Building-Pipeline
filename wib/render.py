@@ -295,6 +295,14 @@ def _key(ep: Episode, spec: dict, bitrate: str) -> str:
     return hashlib.sha1(json.dumps(blob, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
+def _filter_script_opt() -> str:
+    """ffmpeg 7.1+ reads an option's value from a file with -/<option>; ffmpeg 9 dropped -filter_complex_script."""
+    import re
+    v = subprocess.run([ff.require("ffmpeg"), "-hide_banner", "-version"], capture_output=True, text=True).stdout
+    m = re.search(r"version n?(\d+)\.(\d+)", v)
+    return "-filter_complex_script" if m and (int(m.group(1)), int(m.group(2))) < (7, 1) else "-/filter_complex"
+
+
 def render_piece(ep: Episode, spec: dict, out: Path, bitrate: str):
     g = Graph()
     if spec["kind"] == "body":
@@ -312,7 +320,7 @@ def render_piece(ep: Episode, spec: dict, out: Path, bitrate: str):
     cmd = [ff.require("ffmpeg"), "-hide_banner", "-v", "error", "-y"]
     for i in g.inputs:
         cmd += i
-    cmd += ["-filter_complex_script", str(graph_file), "-map", f"[{final}]", "-frames:v", str(n), "-r", str(ep.fps),
+    cmd += [_filter_script_opt(), str(graph_file), "-map", f"[{final}]", "-frames:v", str(n), "-r", str(ep.fps),
             *ff.video_codec(bitrate), "-video_track_timescale", "15360", "-an", "-f", "mp4", str(tmp)]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode:

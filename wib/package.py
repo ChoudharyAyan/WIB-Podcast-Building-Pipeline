@@ -24,8 +24,8 @@ def chapters(ep: Episode) -> list[str]:
     blocks = timeline.build(ep, "output2")
     out = ["0:00 Intro"]
     for k, b in enumerate(blocks):
-        if b.kind != "section":
-            continue
+        if b.kind != "section" or not ep.section(b.ref).get("card"):
+            continue  # chapters come from the cards; the opening is already 0:00 Intro
         start = blocks[k - 1].start if k and blocks[k - 1].kind == "card" else b.start
         out.append(f"{stamp(int(start / ep.fps))} {ep.section(b.ref).get('title', b.ref)}")
     return out

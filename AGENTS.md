@@ -42,6 +42,10 @@ Run one stage (or all of them) of the WIB podcast pipeline for one episode, to t
 | `wib/sting.py`, `wib/cards.py`, `wib/reels.py`, `wib/covers.py` | Motion graphics, reels, covers, thumbnail |
 | `wib/subtitles.py`, `wib/check.py`, `wib/package.py`, `wib/review.py` | `.srt`, quality gates, delivery, raw review |
 
+## Current episode
+
+Ep03 (solo, AI agents for management consultants): read [docs/episodes/ep03-handoff.md](docs/episodes/ep03-handoff.md). Tools and skills in use: [docs/tools.md](docs/tools.md).
+
 ## If you get stuck
 
 Check WORKFLOW.md section 17. If the fix isn't there, write PAUSED with the exact error and what you tried, then tell Ayan in one line.

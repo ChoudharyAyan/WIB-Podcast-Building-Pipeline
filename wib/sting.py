@@ -186,6 +186,7 @@ def render(ep: Episode, orient: str = "h", stills: list[float] | None = None) ->
     faces = face_clips(ep, cfg, int(3.2 * FPS)) if cfg.get("faces") else []
     frame = make_frame_fn(ep, cfg, L, cast, faces)
     out_dir = ep.edit / "assets"
+    out_dir.mkdir(parents=True, exist_ok=True)
     if stills:
         for t in stills:
             frame(t).save(out_dir / f"sting-{orient}-{t:.2f}.jpg", quality=88)

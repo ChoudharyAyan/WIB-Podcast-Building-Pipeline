@@ -3,7 +3,8 @@
 episode.json sections[].card = {"tag": "Agent 01", "line": "Saves 10–15 hours of status reports a week",
                                 "mascot": "nova", "colour": "#9B6BFF"}
 The title is the section's title. With no mascot (a conversation chapter) the left side shows the
-tag's number large instead. The line must be something said in the episode, never invented.
+tag's number large instead
+(or card "big", e.g. "4" for a chapter that has no number in its tag). The line must be something said in the episode, never invented.
 """
 
 import math
@@ -23,7 +24,7 @@ def render_card(sec: dict, out: Path) -> Path:
     col = hexc(card.get("colour", "volt"))
     M = mascot(card["mascot"]) if card.get("mascot") else None
     num = re.findall(r"\d+", card.get("tag", ""))
-    BIG = text_im(num[-1] if num else "", font("Inter.ttf", 420, 900), col) if not M else None
+    BIG = text_im(str(card.get("big") or (num[-1] if num else "")), font("Inter.ttf", 420, 900), col) if not M else None
     NUM = text_im(card.get("tag", "").upper(), font("JBMono.ttf", 40, 700), VOLT)
     TI = text_im(sec.get("title", ""), font("Lilita.ttf", 96), col)
     sc_ti = min(1.0, 980 / TI.width)

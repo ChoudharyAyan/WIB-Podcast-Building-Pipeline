@@ -11,6 +11,8 @@ Shot layouts:
   wide            the camera's wide shot
   close:<person>  a close-up crop of one person from the camera
   auto            (conversation, in the cut list) wide and close-ups switched by who is talking
+  full            (solo, OBS scene switching) the recording's whole frame filling the canvas
+  page[:name]     (solo, OBS scene switching) the browser scene cropped to episode.json "screen_crop"
 """
 
 from dataclasses import dataclass, field
@@ -151,7 +153,7 @@ def build(ep: Episode, kind: str) -> list[Block]:
                         continue
                     src = seg["start"] + done / fps
                     zz = None
-                    if z and lay.startswith("screen"):
+                    if z and (lay.startswith("screen") or lay.startswith("page")):
                         zz = {"t0": z["start"] - src, "t1": z["end"] - src, "cx": z["cx"], "cy": z["cy"],
                               "max": float(z.get("zoom", zmax)), "ramp": float(z.get("ramp", 2.0))}
                     b.shots.append(Shot(seg["take"], src, n, lay, person, zz))

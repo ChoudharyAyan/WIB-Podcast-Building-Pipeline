@@ -1,0 +1,11 @@
+<canvas id=c></canvas><script>
+const c=document.getElementById('c');let gl,pr,U={};
+window.init=(fs,w,h)=>{c.width=w;c.height=h;gl=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false});
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0,1);}`));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(gl.getAttribLocation(pr,'p'),2,gl.FLOAT,false,0,0);gl.viewport(0,0,w,h);const d=gl.getExtension('WEBGL_debug_renderer_info');return d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):'?'};
+const u=n=>gl.getUniformLocation(pr,n);
+window.draw=f=>{const w=c.width,h=c.height;gl.uniform2f(u('R'),w,h);gl.uniform1f(u('T'),f.t||0);for(const k in f){if(k=="t")continue;const v=f[k];const l=u(k);if(!l)continue;Array.isArray(v)?gl["uniform"+v.length+"fv"](l,v):gl.uniform1f(l,v)}
+gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);const k=60;for(let y=0;y<h;y+=k){gl.scissor(0,y,w,k);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish()}gl.disable(gl.SCISSOR_TEST);return c.toDataURL('image/png')};
+</script>

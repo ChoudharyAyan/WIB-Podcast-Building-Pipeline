@@ -11,6 +11,7 @@
 *.jpg
 *.png
 !brand/**/*.png
+!playbook/toolkit/shared/brand/*.png
 *.otio
 *.fcpxml
 *.drp

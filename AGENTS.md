@@ -42,6 +42,10 @@ Run one stage (or all of them) of the WIB podcast pipeline for one episode, to t
 | `wib/sting.py`, `wib/cards.py`, `wib/reels.py`, `wib/covers.py` | Motion graphics, reels, covers, thumbnail |
 | `wib/subtitles.py`, `wib/check.py`, `wib/package.py`, `wib/review.py` | `.srt`, quality gates, delivery, raw review |
 
+## New episode in the Ep03 style
+
+For the long YouTube video, teaser and explainer reel, follow [playbook/PLAYBOOK.md](playbook/PLAYBOOK.md). It replaces stages 9 and 10 (`wib output2`, `wib reels`) and uses `wib` for ingest and review. Style decisions are settled there, so don't offer variants. Episode folders live outside this repo.
+
 ## Current episode
 
 Ep03 (solo, AI agents for management consultants): read [docs/episodes/ep03-handoff.md](docs/episodes/ep03-handoff.md). Tools and skills in use: [docs/tools.md](docs/tools.md).

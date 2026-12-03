@@ -1,0 +1,1 @@
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files --force-device-scale-factor=$4 --window-size=$3 --virtual-time-budget=3000 --screenshot="$2" "file://$PWD/$1" 2>/dev/null

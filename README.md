@@ -53,6 +53,7 @@ In a conversation, the camera switches between the wide shot and each person's c
 
 ## Files
 
+- [playbook/](playbook/README.md): how the newest episode (Ep03) was made, with its build code. One long video in the motion-graphics style, a teaser and an explainer reel, for solo and guest episodes. Start here for a new episode.
 - [WORKFLOW.md](WORKFLOW.md): the full spec. Every stage's steps, rules, approved values and gates, plus the same-room recording setup.
 - [AGENTS.md](AGENTS.md): how Claude Code and Codex run, hand off and resume a stage.
 - [prompts/](prompts/): what the agent follows to write the cut plan, zooms and reel picks.
